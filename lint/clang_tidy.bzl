@@ -136,8 +136,11 @@ def _update_flag(flag):
     elif (flag in ["/MD", "/MDd", "/MT", "/MTd"]):
         # mimic microsoft's behaviour and add a define
         flags = ["-D_MT"]
-    elif (flag.startswith("/")):
-        # strip all other microsoft params
+    elif (flag.startswith("/") and "/" not in flag[1:]):
+        # strip remaining single-token microsoft params (e.g. /nologo, /Od);
+        # keep Unix absolute paths (which contain a second '/'). On macOS the cc
+        # toolchain forwards header dirs as separate args like
+        # -cxx-isystem /path/usr/include/c++/v1; stripping them breaks clang-tidy.
         return []
     return flags
 
